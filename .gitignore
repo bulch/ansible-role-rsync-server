@@ -4,3 +4,5 @@
 .cache
 venv
 .vault_password
+.codegraph/
+.ansible/

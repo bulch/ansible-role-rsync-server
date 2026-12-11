@@ -1,7 +1,7 @@
 # Ansible Role: Rsync server
 
 
-[![Actions Status](https://github.com/bulch/ansible-role-rsync-server/actions/workflows/ci.yml/badge.svg)](https://github.com/bulch/ansible-role-rsync-server/actions) [![Actions Status](https://github.com/bulch/ansible-role-rsync-server/actions/workflows/release.yml/badge.svg)](https://github.com/bulch/ansible-role-rsync-server/actions)
+[![Actions Status](https://github.com/bulch/ansible-role-rsync-server/actions/workflows/ci.yml/badge.svg)](https://github.com/bulch/ansible-role-rsync-server/actions) [![Actions Status](https://github.com/bulch/ansible-role-rsync-server/actions/workflows/release-github.yml/badge.svg)](https://github.com/bulch/ansible-role-rsync-server/actions)
 
 [![Ansible Role](https://img.shields.io/ansible/role/61117?style=for-the-badge)](https://galaxy.ansible.com/bulch/rsync_server/) [![Ansible Role Downloaded](https://img.shields.io/ansible/role/d/61117?style=for-the-badge)](https://galaxy.ansible.com/bulch/rsync_server/)
 
@@ -11,6 +11,13 @@ Setup rsync as a server.
 
 None.
 
+## Supported platforms
+
+- Ubuntu 22.04 (jammy)
+- Ubuntu 24.04 (noble)
+- Ubuntu 26.04 (resolute)
+
+
 ## Role install
 
 ```bash
@@ -19,7 +26,7 @@ ansible-galaxy role install bulch.rsync_server
 
 ## Role Variables
 
-Default varibles in file [defaults/main.yml](defaults/main.yml)
+Default variables in file [defaults/main.yml](defaults/main.yml)
 
 ```yaml
 ---
@@ -59,9 +66,14 @@ rsync_config_manage: []
           path: "/var/www/example-storage"
           hosts_allow: ["*"]
         secrets:
-          user: "{{ my_secter_rsync_user }}"
-          password: "{{ my_secter_rsync_password }}"
+          user: "{{ my_secret_rsync_user }}"
+          password: "{{ my_secret_rsync_password }}"
 ```
+
+Optional per-share keys:
+
+- `configs`: `path`, `comment`, `hosts_allow`, `excludes`, `readonly`, `list`, `chroot`, `uid`, `gid`, `owner`, `group`, `mode`
+- `secrets`: `user`, `password`, `filepath`, `owner`, `group`, `mode`
 
 Rsync list for test
 
@@ -71,7 +83,7 @@ RSYNC_PASSWORD=068tg5jLVv4 rsync --list-only rsync://9D0EeojsHCU@localhost:873/e
 
 ## License
 
-MIT / BSD
+MIT
 
 ## Author Information
 

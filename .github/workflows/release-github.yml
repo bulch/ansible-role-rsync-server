@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: 🚀 Create Release version
-        uses: release-drafter/release-drafter@master
+        uses: release-drafter/release-drafter@v7
         with:
           publish: true
         env:

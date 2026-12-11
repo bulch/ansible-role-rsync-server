@@ -1,4 +1,11 @@
 ---
 testrsync_server_path_default_config_rsync: "/etc/default/rsync"
 testrsync_server_path_secret_rsync: "/etc/rsyncd.secrets"
+testrsync_server_path_secret_rsync_2: "/etc/rsyncd-2.secrets"
 testrsync_server_path_rsync_config: "/etc/rsyncd.conf"
+testrsync_server_rsync_user: "9D0EeojsHCU"
+testrsync_server_rsync_password: "068tg5jLVv4"
+testrsync_server_rsync_module: "example-storage"
+testrsync_server_rsync_port: 873
+testrsync_server_second_user: "second-user"
+testrsync_server_second_password: "second-password"

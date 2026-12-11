@@ -1,28 +1,6 @@
 ---
-- name: Fail if molecule group is missing
-  hosts: localhost
-  vars:
-    molecule_inventory:
-      all:
-        hosts: {}
-        molecule: {}
-  tasks:
-    - name: Print some info
-      ansible.builtin.debug:
-        msg: "{{ groups }}"
-
-    - name: Assert group existence
-      ansible.builtin.assert:
-        that: "'molecule' in groups"
-        fail_msg: |
-          molecule group was not found inside inventory groups: {{ groups }}
-
 - name: Converge
-  hosts: molecule
-  # We disable gather facts because it would fail due to our container not
-  # having python installed. This will not prevent use from running 'raw'
-  # commands. Most molecule users are expected to use containers that already
-  # have python installed in order to avoid notable delays installing it.
+  hosts: all
   gather_facts: true
   vars:
     rsync_config_manage:
@@ -34,6 +12,13 @@
         secrets:
           user: "9D0EeojsHCU"
           password: "068tg5jLVv4"
+      - name: "example-storage-2"
+        configs:
+          path: "/var/www/example-storage-2"
+        secrets:
+          user: "second-user"
+          password: "second-password"
+          filepath: "/etc/rsyncd-2.secrets"
   pre_tasks:
     - name: Update apt cache
       ansible.builtin.apt:
@@ -45,12 +30,3 @@
     - name: Include bulch.rsync_server
       ansible.legacy.include_role:
         name: bulch.rsync_server
-
-    - name: Check uname
-      ansible.builtin.raw: uname -a
-      register: result
-      changed_when: false
-
-    - name: Print some info
-      ansible.builtin.assert:
-        that: result.stdout | regex_search("^Linux")

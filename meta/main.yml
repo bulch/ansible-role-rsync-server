@@ -6,14 +6,15 @@ galaxy_info:
   role_name: rsync_server
 
   issue_tracker_url: https://github.com/bulch/ansible-role-rsync-server/issues
-  license: "license (BSD, MIT)"
-  min_ansible_version: "2.13"
+  license: MIT
+  min_ansible_version: "2.18"
 
   platforms:
     - name: Ubuntu
       versions:
-        - bionic
-        - focal
+        - jammy
+        - noble
+        - resolute
 
   galaxy_tags:
     - rsync

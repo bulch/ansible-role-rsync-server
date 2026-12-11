@@ -1,11 +1,18 @@
 ---
 role_name_check: 1
+scenario:
+  test_sequence:
+    - dependency
+    - destroy
+    - syntax
+    - create
+    - converge
+    - idempotence
+    - verify
+    - destroy
 dependency:
   name: galaxy
   options:
-    ignore-certs: true
-    ignore-errors: true
-    role-file: requirements.yml
     requirements-file: requirements.yml
 
 driver:
@@ -14,6 +21,13 @@ driver:
 platforms:
   - name: molecule-ubuntu
     image: "geerlingguy/docker-${MOLECULE_DISTRO:-ubuntu2404}-ansible:latest"
+    # Run systemd inside the container so the rsync service is managed the
+    # same way as on a real host.
+    privileged: true
+    cgroupns_mode: host
+    command: /sbin/init
+    volumes:
+      - "/sys/fs/cgroup:/sys/fs/cgroup:rw"
     published_ports:
       - 0.0.0.0:873:873/tcp
     exposed_ports:
@@ -21,8 +35,6 @@ platforms:
 
 provisioner:
   name: ansible
-  lint:
-    name: ansible-lint
   playbooks:
     converge: ${MOLECULE_PLAYBOOK:-converge.yml}
   inventory:
@@ -30,14 +42,7 @@ provisioner:
       molecule-ubuntu:
         ansible_user: root
 
-
 verifier:
   name: ansible
   env:
     ANSIBLE_ROLES_PATH: "../../tests/roles"
-
-
-lint: |
-  set -e
-  yamllint .
-  ansible-lint

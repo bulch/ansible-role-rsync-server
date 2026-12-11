@@ -1,14 +1,15 @@
 ---
-- name: check_folders | Check project.folder
+- name: check_folders | Check project folder
   ansible.builtin.stat:
     path: "{{ item.configs.path }}"
-  register: current_path
+  register: rsync_server_current_path
 
-- name: check_folders | Create common project folders
+- name: check_folders | Create project folder
+  become: true
   ansible.builtin.file:
     path: "{{ item.configs.path }}"
     state: directory
-    mode: "0755"
-    owner: "{{ ansible_user }}"
-    group: "{{ ansible_user }}"
-  when: current_path.stat.isdir is not defined
+    mode: "{{ item.configs.mode | default('0755') }}"
+    owner: "{{ item.configs.owner | default('root') }}"
+    group: "{{ item.configs.group | default('root') }}"
+  when: not (rsync_server_current_path.stat.isdir | default(false))

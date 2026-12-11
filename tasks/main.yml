@@ -2,6 +2,7 @@
 # tasks file for rsync_server
 
 - name: Install required packages
+  become: true
   ansible.builtin.package:
     name: "{{ rsync_packages }}"
     state: present
@@ -11,6 +12,8 @@
 - name: Check folders
   ansible.builtin.include_tasks: check_folders.yml
   loop: "{{ rsync_config_manage }}"
+  loop_control:
+    label: "{{ item.name }}"
 
 - name: Manage rsync default config
   become: true
@@ -32,6 +35,8 @@
     group: "{{ item.secrets.group | default('root') }}"
     mode: "{{ item.secrets.mode | default('0400') }}"
   loop: "{{ rsync_config_manage }}"
+  loop_control:
+    label: "{{ item.name }}"
   notify:
     - Restart rsync server
 
@@ -46,31 +51,9 @@
   notify:
     - Restart rsync server
 
-- name: Debug service rsync
-  block:
-    - name: Service status rsync
-      become: true
-      ansible.builtin.service:
-        name: rsync
-        enabled: true
-      register: service_status_rsync
-
-    # - name: Print status
-    #   ansible.builtin.debug:
-    #     var: service_status_rsync["status"]
-
-    - name: Print ActiveState
-      ansible.builtin.debug:
-        var: service_status_rsync["status"]["ActiveState"]
-
-    - name: Print Description
-      ansible.builtin.debug:
-        var: service_status_rsync["status"]["Description"]
-
-    - name: Print ExecStart
-      ansible.builtin.debug:
-        var: service_status_rsync["status"]["ExecStart"]
-
-    - name: Print ActiveEnterTimestamp
-      ansible.builtin.debug:
-        var: service_status_rsync["status"]["ActiveEnterTimestamp"]
+- name: Ensure rsync service is enabled and running
+  become: true
+  ansible.builtin.service:
+    name: rsync
+    state: started
+    enabled: true

@@ -10,6 +10,13 @@ name: CI
   schedule:
     - cron: "0 7 * * 0"
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 defaults:
   run:
     working-directory: 'bulch.rsync_server'
@@ -25,21 +32,17 @@ jobs:
         with:
           path: 'bulch.rsync_server'
 
-      - name: Set up Python 3.
-        uses: actions/setup-python@v6.3.0
+      - name: Set up Python 3.12.
+        uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.x'
+          python-version: '3.14'
 
       - name: Install test dependencies.
-        run: pip3 install yamllint ansible-lint
+        run: pip3 install -r requirements.txt
 
       - name: Install molecule deps
         run: |
           ansible-galaxy install -r molecule/default/requirements.yml
-
-      - name: Install root deps
-        run: |
-          ansible-galaxy install -r requirements.yml
 
       - name: Lint code yamllint.
         run: |
@@ -47,40 +50,35 @@ jobs:
 
       - name: Run ansible-lint
         run: |
-          exit_code=0
-          expected_exit_code=0
-          ansible-lint --ignore-file .ansible-lint-ignore --config-file .ansible-lint . || exit_code=$?
-          if [ "$exit_code" != "$expected_exit_code" ]; then echo "Command failed: got '$exit_code', expected '$expected_exit_code'"; exit 1; fi
+          ansible-lint --config-file .ansible-lint .
 
   molecule:
     name: Molecule
     needs: lint
     runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         distro:
-          - ubuntu2404
           - ubuntu2204
-          - ubuntu2004
+          - ubuntu2404
+          - ubuntu2604
     steps:
       - name: Check out the codebase.
         uses: actions/checkout@v7
         with:
           path: 'bulch.rsync_server'
 
-      - name: Set up Python 3.
-        uses: actions/setup-python@v6.3.0
+      - name: Set up Python 3.12.
+        uses: actions/setup-python@v7.1.0
         with:
-          python-version: '3.x'
+          python-version: '3.14'
 
       - name: Install test dependencies.
         run: pip3 install -r requirements.txt
 
-      - name: Createt vault
-        run: echo "qwerty" > .vault_password
-
       - name: Run Molecule tests.
-        run: molecule --debug test --all
+        run: molecule --debug test
         env:
           PY_COLORS: '1'
           ANSIBLE_FORCE_COLOR: '1'
